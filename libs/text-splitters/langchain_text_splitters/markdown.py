@@ -471,7 +471,9 @@ class ExperimentalMarkdownSyntaxTextSplitter:
 
     @staticmethod
     def _match_code(line: str) -> re.Match[str] | None:
-        matches = [re.match(rule, line) for rule in [r"^```(.*)", r"^~~~(.*)"]]
+        # A backtick fence's info string cannot contain backticks, so a line like
+        # "```code```" is an inline code span rather than an opening fence.
+        matches = [re.match(rule, line) for rule in [r"^```(`*[^`\n]*)$", r"^~~~(.*)"]]
         return next((match for match in matches if match), None)
 
     @staticmethod

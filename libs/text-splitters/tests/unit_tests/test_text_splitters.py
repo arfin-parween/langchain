@@ -2512,6 +2512,27 @@ def test_experimental_markdown_syntax_text_splitter_header_config_on_multi_files
     assert output == expected_output
 
 
+def test_experimental_markdown_syntax_text_splitter_one_line_code_span() -> None:
+    """A one-line triple-backtick span is inline code, not an opening fence."""
+    text = (
+        "# Install\n\n```pip install x```\n\nThis text is kept.\n\n"
+        "## Usage\n\nMore text.\n"
+    )
+
+    output = ExperimentalMarkdownSyntaxTextSplitter().split_text(text)
+
+    assert output == [
+        Document(
+            page_content="\n```pip install x```\n\nThis text is kept.\n\n",
+            metadata={"Header 1": "Install"},
+        ),
+        Document(
+            page_content="\nMore text.\n",
+            metadata={"Header 1": "Install", "Header 2": "Usage"},
+        ),
+    ]
+
+
 def test_solidity_code_splitter() -> None:
     splitter = RecursiveCharacterTextSplitter.from_language(
         Language.SOL, chunk_size=CHUNK_SIZE, chunk_overlap=0
